@@ -55,6 +55,8 @@ jobs:
   build-image:
     needs: image-tag
     name: Build and test ${{ matrix.arch }} image
+    env:
+      SPILO_DOCKERFILE: ${{ inputs.pg_minor_version == '17.6' && 'postgres-appliance/Dockerfile.17.6' || 'postgres-appliance/Dockerfile' }}
     strategy:
       fail-fast: false
       matrix:
@@ -93,6 +95,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: postgres-appliance/
+          file: ${{ env.SPILO_DOCKERFILE }}
           load: true
           tags: spilo:test
           platforms: linux/${{ matrix.arch }}
@@ -120,6 +123,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: postgres-appliance/
+          file: ${{ env.SPILO_DOCKERFILE }}
           outputs: type=image,name=docker.io/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
           platforms: linux/${{ matrix.arch }}
           build-args: |

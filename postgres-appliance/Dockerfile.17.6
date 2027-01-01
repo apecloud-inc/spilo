@@ -1,0 +1,21 @@
+# The PG 17.6 packages are only available from PGDG's archive. Keep the
+# extension set and Patroni runtime of the tested multi-platform PG 17 image.
+FROM apecloud/spilo:17.11@sha256:dc5cdc66971e27ef563075e7e3fcbda18a6dca57311c8a2b854d7c6d677f3ba1
+
+ARG ADDITIONAL_LOCALES=zh_CN
+ENV POSTGRESQL_VERSIONS=17.6
+RUN set -eu; \
+    test "$ADDITIONAL_LOCALES" = zh_CN; \
+    rm -f /etc/apt/apt.conf.d/99weak-security; \
+    echo 'deb [signed-by=/etc/apt/trusted.gpg.d/apt.postgresql.org.gpg] https://apt-archive.postgresql.org/pub/repos/apt jammy-pgdg-archive main' > /tmp/pg176.list; \
+    cat /etc/apt/sources.list.d/timescaledb.list >> /tmp/pg176.list; \
+    sed -i 's/17\.11-/17.6-/' /etc/apt/preferences.d/spilo-postgresql; \
+    apt-get -o Dir::Etc::sourcelist=/tmp/pg176.list -o Dir::Etc::sourceparts=- -o APT::Update::Error-Mode=any update; \
+    pg='17.6-2.pgdg22.04+1'; \
+    ts='2.25.1~ubuntu22.04-1706'; \
+    DEBIAN_FRONTEND=noninteractive apt-get -o Dir::Etc::sourcelist=/tmp/pg176.list -o Dir::Etc::sourceparts=- install -y --allow-downgrades --no-remove \
+        postgresql-17="$pg" postgresql-client-17="$pg" postgresql-plpython3-17="$pg" postgresql-pltcl-17="$pg" \
+        timescaledb-2-loader-postgresql-17="$ts" timescaledb-2-oss-postgresql-17="$ts"; \
+    postgres --version | grep -F " 17.6 "; \
+    psql --version | grep -F " 17.6 "; \
+    rm -rf /var/lib/apt/lists/* /tmp/pg176.list /var/cache/debconf/*

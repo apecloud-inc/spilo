@@ -64,6 +64,13 @@ selection, not which majors are installed. Invalid, mismatched or duplicate pins
 fail before package installation; unavailable releases fail the build. Direct
 Docker builds can omit the pin, but release workflow builds cannot.
 
+For PostgreSQL 17.6, use the dedicated recipe selected by the release workflow.
+It uses the pinned Spilo 17.11 base with the PGDG 17.6 server, client and
+procedural languages and the TimescaleDB OSS 2.25.1 build for 17.6. This
+single-major image includes the additional locale ``zh_CN`` only::
+
+    docker build -f postgres-appliance/Dockerfile.17.6 -t spilo:17.6 postgres-appliance
+
 pgvector is installed from the configured package repositories without a version
 pin. Its version can change between builds; extension tests report the installed
 version and check indexing and the packaged upgrade path.
