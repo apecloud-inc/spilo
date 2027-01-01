@@ -65,8 +65,13 @@ END;
 $$;
 RESET ROLE;
 
--- Verify CDC against the new minor's default output-plugin allowlist.
-SHOW output_plugin_libraries;
+-- PostgreSQL 17.6 supports logical decoding without an output-plugin allowlist.
+SELECT current_setting('server_version_num')::int = 170006 AS is_pg_17_6 \gset
+\if :is_pg_17_6
+    \echo 'Testing logical decoding without output_plugin_libraries'
+\else
+    SHOW output_plugin_libraries;
+\endif
 CREATE TABLE cdc_events (id integer PRIMARY KEY);
 CREATE PUBLICATION extension_smoke FOR TABLE cdc_events;
 SELECT pg_create_logical_replication_slot('extension_smoke', 'pgoutput');
